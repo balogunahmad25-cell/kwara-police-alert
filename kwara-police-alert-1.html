@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14284b">
+<title>Kwara Police Alert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --navy: #14284b;
+    --navy-2: #1d3868;
+    --paper: #f2f4f7;
+    --card: #ffffff;
+    --ink: #17202e;
+    --muted: #5b6678;
+    --line: #d9dee6;
+    --urgent: #c4262e;
+    --high: #c77700;
+    --normal: #2d6cdf;
+    --low: #7a8699;
+    --ok: #1f7a4d;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0e1626;
+      --card: #172238;
+      --ink: #e8edf6;
+      --muted: #9aa7bd;
+      --line: #2a3a58;
+      --normal: #6aa1ff;
+      --high: #f0a63a;
+      --urgent: #ff6b72;
+      --low: #8d9bb3;
+      --ok: #4fc48a;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  h1, h2, h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; margin: 0; letter-spacing: .01em; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--normal); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Login */
+  .login {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 28px 22px;
+    background: var(--navy);
+    color: #fff;
+  }
+  .login .wrap { width: 100%; max-width: 420px; margin: 0 auto; }
+  .login h1 { font-size: 46px; line-height: 1; font-weight: 700; }
+  .login .sub { color: #b9c6df; margin: 8px 0 28px; }
+  .login label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  .login input {
+    width: 100%; padding: 14px 14px; border-radius: 6px;
+    border: 2px solid #3a5183; background: #0f1f3b; color: #fff;
+  }
+  .login input:focus { border-color: #8db4ff; outline: none; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 6px; cursor: pointer; font-weight: 600;
+    padding: 13px 18px; min-height: 48px;
+  }
+  .btn.primary { background: #fff; color: var(--navy); width: 100%; margin-top: 24px; }
+  .app .btn.primary { background: var(--navy); color: #fff; width: 100%; }
+  @media (prefers-color-scheme: dark) { .app .btn.primary { background: #3b66b8; } }
+  .btn.ghost { background: transparent; color: inherit; border: 2px solid currentColor; min-height: 40px; padding: 6px 14px; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .msg { margin-top: 16px; padding: 12px 14px; border-radius: 6px; font-weight: 500; }
+  .msg.err { background: #fde8e9; color: #8f1a20; }
+  .msg.ok { background: #e1f4ea; color: #145a38; }
+  .login .msg.err { background: #4a1a22; color: #ffd6d9; }
+
+  /* App shell */
+  .topbar {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--navy); color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .topbar h1 { font-size: 26px; font-weight: 700; line-height: 1; }
+  .topbar .who { font-size: 14px; color: #b9c6df; margin-top: 3px; }
+  .tabs { display: flex; background: var(--navy-2); }
+  .tabs button {
+    flex: 1; border: 0; background: transparent; color: #c9d5ec;
+    padding: 12px 8px; font-weight: 600; cursor: pointer;
+    border-bottom: 4px solid transparent;
+  }
+  .tabs button[aria-selected="true"] { color: #fff; border-bottom-color: #fff; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 14px 60px; }
+
+  .status { color: var(--muted); font-size: 14px; margin: 2px 2px 12px; }
+  .alert {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 10px solid var(--low);
+    border-radius: 6px;
+    padding: 14px 14px 14px 16px;
+    margin-bottom: 12px;
+  }
+  .alert[data-p="urgent"] { border-left-color: var(--urgent); }
+  .alert[data-p="high"] { border-left-color: var(--high); }
+  .alert[data-p="normal"] { border-left-color: var(--normal); }
+  .alert .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .alert h3 { font-size: 24px; line-height: 1.1; font-weight: 700; }
+  .alert .pri { font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .alert[data-p="urgent"] .pri { color: var(--urgent); }
+  .alert[data-p="high"] .pri { color: var(--high); }
+  .alert[data-p="normal"] .pri { color: var(--normal); }
+  .alert[data-p="low"] .pri { color: var(--low); }
+  .alert .body { white-space: pre-wrap; margin: 8px 0 10px; overflow-wrap: anywhere; }
+  .alert .meta { color: var(--muted); font-size: 14px; }
+  .alert .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .alert .ack { background: var(--navy); color: #fff; min-height: 44px; }
+  @media (prefers-color-scheme: dark) { .alert .ack { background: #3b66b8; } }
+  .alert .done { color: var(--ok); font-weight: 600; }
+  .alert.unread { box-shadow: 0 0 0 2px var(--navy) inset; }
+  @media (prefers-color-scheme: dark) { .alert.unread { box-shadow: 0 0 0 2px #6aa1ff inset; } }
+  .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+
+  form.send { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+  form.send label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  form.send label:first-child { margin-top: 0; }
+  form.send input, form.send textarea, form.send select {
+    width: 100%; padding: 12px; border-radius: 6px;
+    border: 2px solid var(--line); background: var(--paper);
+  }
+  form.send textarea { min-height: 130px; resize: vertical; }
+  form.send .btn { margin-top: 20px; }
+  .pushbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; }
+  .pushbar span { flex: 1 1 200px; }
+  .pushbar .btn { width: auto; }
+  .count { color: var(--muted); font-size: 13px; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="login" hidden>
+  <div class="wrap">
+    <h1>Kwara Police Alert</h1>
+    <p class="sub">Sign in with your officer account.</p>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" inputmode="email">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="loginBtn" class="btn primary">Sign in</button>
+    <div id="loginMsg" class="msg err" hidden></div>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div>
+      <h1>Kwara Police Alert</h1>
+      <div class="who" id="who"></div>
+    </div>
+    <button id="logoutBtn" class="btn ghost">Sign out</button>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tabAlerts" aria-selected="true">Alerts</button>
+    <button role="tab" id="tabSend" aria-selected="false" hidden>Send alert</button>
+  </nav>
+
+  <main>
+    <section id="viewAlerts">
+      <div class="pushbar" id="pushBar" hidden>
+        <span id="pushText">Get a phone notification when a new alert is sent.</span>
+        <button class="btn ack" id="pushBtn">Turn on notifications</button>
+      </div>
+      <div class="status" id="status"></div>
+      <div id="list"></div>
+    </section>
+
+    <section id="viewSend" hidden>
+      <form class="send" id="sendForm">
+        <label for="aTitle">Title</label>
+        <input id="aTitle" maxlength="120" required>
+        <label for="aMsg">Message</label>
+        <textarea id="aMsg" maxlength="1000" required></textarea>
+        <div class="count"><span id="cnt">0</span>/1000</div>
+        <label for="aPri">Priority</label>
+        <select id="aPri">
+          <option value="normal">Normal</option>
+          <option value="low">Low</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+        <button class="btn primary" id="sendBtn" type="submit">Send alert</button>
+        <div id="sendMsg" class="msg" hidden></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://zhdiqnpnjlbdzhkcepmx.supabase.co";
+const VAPID_PUBLIC = "BIAJsvffF_gO8GVY8WH7umFdaMN6beORMvwrNzvolIyV9aQdyohG8HJUOmcyxKfmV-Eu_XaE2qs5AsG5kpMN9WA";
+const SUPABASE_KEY = "sb_publishable_NPXSyB1_iKHSalLJ_2BCIQ_4JCwtPKY";
+
+// Session storage that never crashes if the browser blocks localStorage
+const memory = {};
+const safeStorage = {
+  getItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return memory[k] ?? null; } },
+  setItem(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { memory[k] = v; } },
+  removeItem(k) { try { window.localStorage.removeItem(k); } catch (e) { delete memory[k]; } }
+};
+
+const $ = (id) => document.getElementById(id);
+const PRIORITY_LABEL = { urgent: "Urgent", high: "High", normal: "Normal", low: "Low" };
+
+let sb, profile = null, channel = null, readSet = new Set();
+
+function show(el, on) { el.hidden = !on; }
+function showMsg(el, text, kind) {
+  el.textContent = text;
+  el.className = "msg " + (kind || "err");
+  el.hidden = !text;
+}
+
+function init() {
+  if (!window.supabase) {
+    show($("login"), true);
+    showMsg($("loginMsg"), "Could not load the app library. Check your internet connection and reload.");
+    return;
+  }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { storage: safeStorage, persistSession: true, autoRefreshToken: true }
+  });
+
+  $("loginBtn").addEventListener("click", doLogin);
+  $("password").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+  $("logoutBtn").addEventListener("click", doLogout);
+  $("tabAlerts").addEventListener("click", () => switchTab("alerts"));
+  $("tabSend").addEventListener("click", () => switchTab("send"));
+  $("sendForm").addEventListener("submit", sendAlert);
+  $("pushBtn").addEventListener("click", () => enablePush(true));
+  $("aMsg").addEventListener("input", () => { $("cnt").textContent = $("aMsg").value.length; });
+
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) enterApp(data.session.user);
+    else show($("login"), true);
+  });
+}
+
+async function doLogin() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  if (!email || !password) { showMsg($("loginMsg"), "Enter your email and password."); return; }
+  $("loginBtn").disabled = true;
+  showMsg($("loginMsg"), "");
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  $("loginBtn").disabled = false;
+  if (error) { showMsg($("loginMsg"), "Sign-in failed: " + error.message); return; }
+  enterApp(data.user);
+}
+
+async function enterApp(user) {
+  const { data, error } = await sb.from("officer_profiles")
+    .select("id, full_name, role, active").eq("id", user.id).maybeSingle();
+
+  if (error) {
+    await sb.auth.signOut();
+    show($("login"), true); show($("app"), false);
+    showMsg($("loginMsg"), "Could not load your officer profile: " + error.message);
+    return;
+  }
+  if (!data || !data.active) {
+    await sb.auth.signOut();
+    show($("login"), true); show($("app"), false);
+    showMsg($("loginMsg"), data ? "Your account is inactive. Contact your administrator." : "No officer profile found for this account. Contact your administrator.");
+    return;
+  }
+
+  profile = data;
+  $("who").textContent = (profile.full_name || user.email) + " (" + profile.role + ")";
+  show($("tabSend"), profile.role === "administrator");
+  show($("login"), false);
+  show($("app"), true);
+  switchTab("alerts");
+  await loadAlerts();
+  subscribe();
+  setupPush();
+}
+
+async function doLogout() {
+  await removePushRow();
+  if (channel) { sb.removeChannel(channel); channel = null; }
+  await sb.auth.signOut();
+  profile = null; readSet = new Set();
+  $("list").innerHTML = "";
+  $("password").value = "";
+  show($("app"), false); show($("login"), true);
+}
+
+function switchTab(name) {
+  const isAlerts = name === "alerts";
+  show($("viewAlerts"), isAlerts);
+  show($("viewSend"), !isAlerts);
+  $("tabAlerts").setAttribute("aria-selected", String(isAlerts));
+  $("tabSend").setAttribute("aria-selected", String(!isAlerts));
+}
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+async function loadAlerts() {
+  $("status").textContent = "Loading alerts…";
+  const [a, r] = await Promise.all([
+    sb.from("alerts").select("id, title, message, priority, created_at")
+      .order("created_at", { ascending: false }).limit(100),
+    sb.from("alert_reads").select("alert_id").eq("officer_id", profile.id)
+  ]);
+  if (a.error) { $("status").textContent = "Could not load alerts: " + a.error.message; return; }
+  readSet = new Set((r.data || []).map((x) => x.alert_id));
+  renderAlerts(a.data || []);
+}
+
+function renderAlerts(rows) {
+  const list = $("list");
+  list.innerHTML = "";
+  const unread = rows.filter((x) => !readSet.has(x.id)).length;
+  $("status").textContent = rows.length
+    ? (unread ? unread + " unacknowledged" : "All alerts acknowledged")
+    : "";
+
+  if (!rows.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = profile.role === "administrator"
+      ? "No alerts yet. Use Send alert to notify officers."
+      : "No alerts yet. New alerts appear here as soon as they are sent.";
+    list.appendChild(e);
+    return;
+  }
+
+  rows.forEach((row) => {
+    const isRead = readSet.has(row.id);
+    const card = document.createElement("article");
+    card.className = "alert" + (isRead ? "" : " unread");
+    card.dataset.p = row.priority;
+
+    const top = document.createElement("div"); top.className = "row";
+    const h = document.createElement("h3"); h.textContent = row.title;
+    const pri = document.createElement("span"); pri.className = "pri";
+    pri.textContent = PRIORITY_LABEL[row.priority] || row.priority;
+    top.append(h, pri);
+
+    const body = document.createElement("div"); body.className = "body"; body.textContent = row.message;
+
+    const foot = document.createElement("div"); foot.className = "foot";
+    const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = fmtTime(row.created_at);
+    foot.appendChild(meta);
+
+    if (isRead) {
+      const done = document.createElement("span"); done.className = "done"; done.textContent = "Acknowledged";
+      foot.appendChild(done);
+    } else {
+      const btn = document.createElement("button");
+      btn.className = "btn ack"; btn.textContent = "Acknowledge";
+      btn.addEventListener("click", () => acknowledge(row.id, btn));
+      foot.appendChild(btn);
+    }
+    card.append(top, body, foot);
+    list.appendChild(card);
+  });
+}
+
+async function acknowledge(alertId, btn) {
+  btn.disabled = true;
+  const { error } = await sb.from("alert_reads").insert({ alert_id: alertId, officer_id: profile.id });
+  if (error && error.code !== "23505") {
+    btn.disabled = false;
+    $("status").textContent = "Could not acknowledge: " + error.message;
+    return;
+  }
+  readSet.add(alertId);
+  loadAlerts();
+}
+
+async function sendAlert(e) {
+  e.preventDefault();
+  const title = $("aTitle").value.trim();
+  const message = $("aMsg").value.trim();
+  const priority = $("aPri").value;
+  if (!title || !message) return;
+  $("sendBtn").disabled = true;
+  showMsg($("sendMsg"), "");
+  const { error } = await sb.from("alerts").insert({ title, message, priority });
+  $("sendBtn").disabled = false;
+  if (error) { showMsg($("sendMsg"), "Could not send: " + error.message, "err"); return; }
+  $("aTitle").value = ""; $("aMsg").value = ""; $("cnt").textContent = "0"; $("aPri").value = "normal";
+  showMsg($("sendMsg"), "Alert sent.", "ok");
+  loadAlerts();
+}
+
+function subscribe() {
+  if (channel) sb.removeChannel(channel);
+  channel = sb.channel("alerts-live")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "alerts" }, (payload) => {
+      loadAlerts();
+      notifyNew(payload.new);
+    })
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "alerts" }, () => loadAlerts())
+    .subscribe();
+}
+
+function pushSupported() {
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+
+function b64ToBytes(b64) {
+  const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+function pushBar(text, showButton) {
+  $("pushText").textContent = text;
+  $("pushBtn").hidden = !showButton;
+  $("pushBar").hidden = false;
+}
+
+async function setupPush() {
+  if (!pushSupported()) {
+    pushBar("Notifications are not supported in this browser. Use Chrome on Android.", false);
+    return;
+  }
+  if (Notification.permission === "granted") { await enablePush(false); return; }
+  if (Notification.permission === "denied") {
+    pushBar("Notifications are blocked. In Chrome, tap the lock icon next to the address, then Permissions, and allow Notifications.", false);
+    return;
+  }
+  pushBar("Get a phone notification when a new alert is sent.", true);
+}
+
+async function enablePush(userTapped) {
+  try {
+    if (userTapped) {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { setupPush(); return; }
+    }
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: b64ToBytes(VAPID_PUBLIC)
+      });
+    }
+    const json = sub.toJSON();
+    const { error } = await sb.from("push_subscriptions").upsert(
+      { endpoint: json.endpoint, officer_id: profile.id, subscription: json },
+      { onConflict: "endpoint" }
+    );
+    if (error) { pushBar("Could not turn on notifications: " + error.message, true); return; }
+    pushBar("Notifications are on for this device.", false);
+  } catch (e) {
+    pushBar("Could not turn on notifications: " + (e.message || e), true);
+  }
+}
+
+async function removePushRow() {
+  try {
+    if (!pushSupported()) return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg && (await reg.pushManager.getSubscription());
+    if (sub) await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+  } catch (e) {}
+}
+
+function notifyNew(a) {
+  if (!a) return;
+  if (navigator.vibrate) navigator.vibrate(a.priority === "urgent" ? [300, 150, 300, 150, 300] : [200]);
+}
+
+init();
+</script>
+</body>
+</html>
