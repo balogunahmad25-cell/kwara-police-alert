@@ -57,52 +57,7 @@ $('language').addEventListener('change',e=>{const names={en:'English selected. S
 
 // Local-only administration demonstration. This is not authentication or a production command dashboard.
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderAdmin(){const rs=getReports();$('adminTotal').textContent=rs.length;$('adminUrgent').textContent=rs.filter(r=>String(r.urgency).toLowerCase().includes('high')||String(r.urgency).toLowerCase().includes('urgent')||String(r.routingProposal?.priority||'').includes('Priority')).length;$('adminOpen').textContent=rs.filter(r=>!String(r.adminStatus||'').toLowerCase().includes('closed')).length;const box=$('adminReports');if(!rs.length){box.innerHTML='<p class="muted">No local demonstration reports found. Submit a fictional report first on this same browser/device.</p>';return;}box.innerHTML=rs.map((r,i)=>`<article class="report"><div class="actions" style="justify-content:space-between"><b>${escHtml(r.ref)}</b><span class="badge">${escHtml(r.urgency||'Normal')}</span></div><h3>${escHtml(r.category)}</h3><p>${escHtml(r.lga)} · ${escHtml(r.community||'No landmark')}</p><p class="small muted">Submitted: ${escHtml(new Date(r.created).toLocaleString())}<br>Citizen tracking status: ${escHtml(r.status||'Received locally')}<br>Admin demo status: ${escHtml(r.adminStatus||'New — demo review pending')}</p><label class="small" for="admin-status-${i}">Update demonstration status</label><div class="actions"><select id="admin-status-${i}" aria-label="Update demo status"><option ${!r.adminStatus||r.adminStatus==='New — demo review pending'?'selected':''}>New — demo review pending</option><option ${r.adminStatus==='Under demonstration review'?'selected':''}>Under demonstration review</option><option ${r.adminStatus==='Escalation assessment (demo)'?'selected':''}>Escalation assessment (demo)</option><option ${r.adminStatus==='Closed (demo)'?'selected':''}>Closed (demo)</option></select><button class="btn primary" data-save-admin="${i}">Save status</button></div><p class="small muted">Proposed routing: ${escHtml(r.routingProposal?.priority||'Not recorded')}. No actual command is selected or notified.</p></article>`).join('');box.querySelectorAll('[data-save-admin]').forEach(btn=>btn.addEventListener('click',()=>{const idx=Number(btn.dataset.saveAdmin);const all=getReports();const select=$('admin-status-'+idx);if(!all[idx]||!select)return;all[idx].adminStatus=select.value;all[idx].adminUpdated=new Date().toISOString();if(saveReports(all)){
-  renderAdmin();
-  alert('Status updated successfully!');
-}else{
-  alert('Could not update local demo storage.');
-}}));}
-$('refreshAdmin').addEventListener('click',renderAdmin);
-
-$('exportAdmin').addEventListener('click',()=>{
-    const rs=getReports();
-
-    if(!rs.length){
-        alert('No local demo reports to export.');
-        return;
-    }
-
-    const cols=[
-        'ref','category','lga','community',
-        'urgency','status','adminStatus','created'
-    ];
-
-    const csv=[
-        cols.join(','),
-        ...rs.map(r=>cols.map(k=>
-            '"'+String(r[k]??'').replace(/"/g,'""')+'"'
-        ).join(','))
-    ].join('\r\n');
-
-    const blob=new Blob(
-        ['\uFEFF'+csv],
-        {type:'text/csv;charset=utf-8;'}
-    );
-
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-
-    a.href=url;
-    a.download='KWARA_POLICE_ALERT_DEMO_REPORTS.csv';
-
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    setTimeout(()=>{
-        URL.revokeObjectURL(url);
-    },3000);
-});
+function renderAdmin(){const rs=getReports();$('adminTotal').textContent=rs.length;$('adminUrgent').textContent=rs.filter(r=>String(r.urgency).toLowerCase().includes('high')||String(r.urgency).toLowerCase().includes('urgent')||String(r.routingProposal?.priority||'').includes('Priority')).length;$('adminOpen').textContent=rs.filter(r=>!String(r.adminStatus||'').toLowerCase().includes('closed')).length;const box=$('adminReports');if(!rs.length){box.innerHTML='<p class="muted">No local demonstration reports found. Submit a fictional report first on this same browser/device.</p>';return;}box.innerHTML=rs.map((r,i)=>`<article class="report"><div class="actions" style="justify-content:space-between"><b>${escHtml(r.ref)}</b><span class="badge">${escHtml(r.urgency||'Normal')}</span></div><h3>${escHtml(r.category)}</h3><p>${escHtml(r.lga)} · ${escHtml(r.community||'No landmark')}</p><p class="small muted">Submitted: ${escHtml(new Date(r.created).toLocaleString())}<br>Citizen tracking status: ${escHtml(r.status||'Received locally')}<br>Admin demo status: ${escHtml(r.adminStatus||'New — demo review pending')}</p><label class="small" for="admin-status-${i}">Update demonstration status</label><div class="actions"><select id="admin-status-${i}" aria-label="Update demo status"><option ${!r.adminStatus||r.adminStatus==='New — demo review pending'?'selected':''}>New — demo review pending</option><option ${r.adminStatus==='Under demonstration review'?'selected':''}>Under demonstration review</option><option ${r.adminStatus==='Escalation assessment (demo)'?'selected':''}>Escalation assessment (demo)</option><option ${r.adminStatus==='Closed (demo)'?'selected':''}>Closed (demo)</option></select><button class="btn primary" data-save-admin="${i}">Save status</button></div><p class="small muted">Proposed routing: ${escHtml(r.routingProposal?.priority||'Not recorded')}. No actual command is selected or notified.</p></article>`).join('');box.querySelectorAll('[data-save-admin]').forEach(btn=>btn.addEventListener('click',()=>{const idx=Number(btn.dataset.saveAdmin);const all=getReports();const select=$('admin-status-'+idx);if(!all[idx]||!select)return;all[idx].adminStatus=select.value;all[idx].adminUpdated=new Date().toISOString();if(saveReports(all)){renderAdmin();alert('Status updated successfully!');}else{alert('Could not update local demo storage.');}}));}
+$('refreshAdmin').addEventListener('click',renderAdmin);$('exportAdmin').addEventListener('click',()=>{const rs=getReports();if(!rs.length){alert('No local demo reports to export.');return;}const cols=['ref','category','lga','community','urgency','status','adminStatus','created'];const csv='\uFEFF'+[cols.join(','),...rs.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='kpa-demo-reports.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);});document.querySelector('[data-view="admin"]').addEventListener('click',renderAdmin);
 </script>
 </body></html>
